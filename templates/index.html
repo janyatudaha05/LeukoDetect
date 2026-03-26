@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}LeukoDetect — Blood Cancer Detection{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center min-vh-80 py-5">
+      <div class="col-lg-6">
+        <span class="badge badge-accent mb-3">AI-Powered Detection</span>
+        <h1 class="hero-title">Early Leukemia Detection with Deep Learning</h1>
+        <p class="hero-subtitle">
+          Upload a blood smear microscopy image and get instant CNN-based classification.
+          Our model analyses cellular morphology to detect signs of Acute Lymphoblastic Leukemia.
+        </p>
+        <div class="d-flex gap-3 flex-wrap mt-4">
+          {% if current_user.is_authenticated %}
+            <a href="{{ url_for('main.upload') }}" class="btn btn-primary btn-lg px-4">
+              <i class="fa-solid fa-upload me-2"></i>Analyse Now
+            </a>
+          {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-4">
+              <i class="fa-solid fa-user-plus me-2"></i>Get Started
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-4">Login</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-6 text-center mt-5 mt-lg-0">
+        <div class="hero-illustration">
+          <i class="fa-solid fa-microscope hero-icon"></i>
+          <div class="pulse-ring"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<section class="stats-section py-4">
+  <div class="container">
+    <div class="row g-3 text-center">
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-number">97%</div>
+          <div class="stat-label">Model Accuracy</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-number">&lt;2s</div>
+          <div class="stat-label">Analysis Time</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-number">CNN</div>
+          <div class="stat-label">Deep Learning</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-number">24/7</div>
+          <div class="stat-label">Available</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="py-5">
+  <div class="container">
+    <h2 class="section-title text-center mb-5">How It Works</h2>
+    <div class="row g-4">
+      <div class="col-md-4 text-center">
+        <div class="step-card">
+          <div class="step-icon"><i class="fa-solid fa-upload"></i></div>
+          <div class="step-number">01</div>
+          <h5>Upload Image</h5>
+          <p class="text-muted small">Upload a microscopic blood smear image (.bmp, .jpg, .png)</p>
+        </div>
+      </div>
+      <div class="col-md-4 text-center">
+        <div class="step-card">
+          <div class="step-icon"><i class="fa-solid fa-brain"></i></div>
+          <div class="step-number">02</div>
+          <h5>AI Analysis</h5>
+          <p class="text-muted small">Our CNN model analyses cell morphology in real time</p>
+        </div>
+      </div>
+      <div class="col-md-4 text-center">
+        <div class="step-card">
+          <div class="step-icon"><i class="fa-solid fa-file-medical"></i></div>
+          <div class="step-number">03</div>
+          <h5>Get Results</h5>
+          <p class="text-muted small">Receive classification with confidence score and doctor recommendations</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features-section py-5">
+  <div class="container">
+    <h2 class="section-title text-center mb-5">Key Features</h2>
+    <div class="row g-4">
+      {% set features = [
+        ('fa-bolt', 'Real-Time Classification', 'Instant results powered by a trained CNN with BatchNorm and Dropout regularization.'),
+        ('fa-shield-halved', 'Secure & Private', 'Your images and results are stored securely, accessible only to you.'),
+        ('fa-user-doctor', 'Doctor Recommendations', 'Automatically connects you with nearby haematology specialists after a positive result.'),
+        ('fa-chart-line', 'Confidence Scores', 'Every prediction comes with a probability score so you understand the model\'s certainty.'),
+        ('fa-history', 'Prediction History', 'Review all your past analyses in one place with timestamps.'),
+        ('fa-mobile-screen', 'Responsive Design', 'Works seamlessly on desktop, tablet, and mobile.'),
+      ] %}
+      {% for icon, title, desc in features %}
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <i class="fa-solid {{ icon }} feature-icon"></i>
+          <h6 class="mt-3 mb-2">{{ title }}</h6>
+          <p class="text-muted small mb-0">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

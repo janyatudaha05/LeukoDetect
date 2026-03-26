@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Result — LeukoDetect{% endblock %}
+{% block content %}
+<div class="container py-5">
+
+  <!-- Result banner -->
+  <div class="result-banner result-{{ 'malignant' if result.is_malignant else 'benign' }} mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <i class="fa-solid {{ 'fa-circle-xmark' if result.is_malignant else 'fa-circle-check' }} result-icon"></i>
+      <div>
+        <div class="result-label">Blood Cancer Classification Result</div>
+        <div class="result-class">{{ result.predicted_class }}</div>
+        <div class="result-desc">{{ result.description }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Left: Image + scores -->
+    <div class="col-lg-5">
+      <div class="result-card h-100">
+        <h6 class="card-section-title">Uploaded Image</h6>
+        <img src="{{ url_for('static', filename='uploads/' + filename) }}"
+             alt="Blood smear" class="img-fluid rounded-2 mb-4 w-100" style="max-height:300px;object-fit:contain;"/>
+
+        <h6 class="card-section-title">Confidence Scores</h6>
+        {% set scores = result.all_scores %}
+        {% for cls, score in scores.items() %}
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="small fw-semibold">{{ cls }}</span>
+              <span class="small text-muted">{{ "%.1f"|format(score * 100) }}%</span>
+            </div>
+            <div class="progress" style="height:8px;">
+              <div class="progress-bar {{ 'bg-danger' if cls == 'Malignant' else 'bg-success' }}"
+                   style="width:{{ score * 100 }}%"></div>
+            </div>
+          </div>
+        {% endfor %}
+
+        <div class="confidence-badge mt-3 {{ 'badge-malignant' if result.is_malignant else 'badge-benign' }}">
+          <i class="fa-solid fa-percent me-1"></i>
+          Overall Confidence: <strong>{{ result.confidence }}%</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Details + Doctors -->
+    <div class="col-lg-7">
+
+      <!-- Warning if malignant -->
+      {% if result.is_malignant %}
+      <div class="alert alert-danger d-flex gap-2 mb-4">
+        <i class="fa-solid fa-triangle-exclamation mt-1"></i>
+        <div>
+          <strong>Positive result detected.</strong><br>
+          <span class="small">This is an AI-assisted screening result only. Please consult a haematologist immediately for a confirmed diagnosis.</span>
+        </div>
+      </div>
+      {% else %}
+      <div class="alert alert-success d-flex gap-2 mb-4">
+        <i class="fa-solid fa-circle-check mt-1"></i>
+        <div>
+          <strong>No leukemia cells detected.</strong><br>
+          <span class="small">This result indicates healthy cell morphology. Regular check-ups are still recommended.</span>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Doctor recommendations -->
+      {% if doctors %}
+      <div class="result-card">
+        <h6 class="card-section-title mb-3">
+          <i class="fa-solid fa-user-doctor me-2 text-primary"></i>
+          Meet Our Certified &amp; Experienced Doctors
+        </h6>
+        <div class="row g-3">
+          {% for doc in doctors %}
+          <div class="col-sm-6">
+            <div class="doctor-card">
+              <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="doc-avatar">{{ doc.name[0] }}</div>
+                <div>
+                  <div class="fw-semibold small">{{ doc.name }}</div>
+                  <div class="text-primary small">{{ doc.specialty }}</div>
+                </div>
+              </div>
+              <div class="text-muted small mb-1"><i class="fa fa-hospital me-1"></i>{{ doc.hospital }}</div>
+              <div class="text-muted small mb-1"><i class="fa fa-location-dot me-1"></i>{{ doc.city }}</div>
+              <div class="d-flex align-items-center gap-1 mb-2">
+                {% for i in range(5) %}
+                  <i class="fa-solid fa-star {{ 'text-warning' if i < doc.rating|int else 'text-muted' }}" style="font-size:11px;"></i>
+                {% endfor %}
+                <span class="text-muted" style="font-size:11px;">({{ doc.rating }})</span>
+              </div>
+              {% if doc.phone %}
+              <a href="tel:{{ doc.phone }}" class="btn btn-outline-primary btn-sm w-100">
+                <i class="fa fa-phone me-1"></i>{{ doc.phone }}
+              </a>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Actions -->
+      <div class="d-flex gap-3 mt-4 flex-wrap">
+        <a href="{{ url_for('main.upload') }}" class="btn btn-primary">
+          <i class="fa fa-upload me-2"></i>Analyse Another
+        </a>
+        <a href="{{ url_for('main.history') }}" class="btn btn-outline-secondary">
+          <i class="fa fa-history me-2"></i>View History
+        </a>
+        <a href="{{ url_for('main.doctors') }}" class="btn btn-outline-secondary">
+          <i class="fa fa-user-doctor me-2"></i>All Doctors
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Analyse — LeukoDetect{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+
+      <h2 class="page-title mb-1"><i class="fa-solid fa-upload me-2 text-primary"></i>Upload Blood Smear</h2>
+      <p class="text-muted mb-4">Upload a microscopic image for instant leukemia classification.</p>
+
+      <div class="upload-card">
+        <form method="POST" action="" enctype="multipart/form-data" id="uploadForm">
+          {{ form.hidden_tag() }}
+
+          <!-- Drag-and-drop zone -->
+          <div class="drop-zone" id="dropZone">
+            <input type="file" name="image" id="imageInput" accept=".png,.jpg,.jpeg,.bmp,.tiff" class="d-none"/>
+            <div id="dropContent">
+              <i class="fa-solid fa-cloud-arrow-up drop-icon"></i>
+              <p class="mt-3 mb-1 fw-semibold">Drag &amp; drop your image here</p>
+              <p class="text-muted small mb-3">or click to browse</p>
+              <button type="button" class="btn btn-outline-primary btn-sm px-4" onclick="document.getElementById('imageInput').click()">
+                Browse Files
+              </button>
+              <p class="text-muted mt-3 small">Supported: .bmp .jpg .png .tiff · Max 16 MB</p>
+            </div>
+            <div id="previewContent" class="d-none text-center">
+              <img id="previewImg" src="" alt="preview" class="img-preview mb-3"/>
+              <p id="previewName" class="fw-semibold mb-0"></p>
+              <button type="button" class="btn btn-outline-secondary btn-sm mt-2" onclick="resetUpload()">
+                <i class="fa fa-times me-1"></i>Change
+              </button>
+            </div>
+          </div>
+
+          {% for e in form.image.errors %}
+            <div class="text-danger small mt-1">{{ e }}</div>
+          {% endfor %}
+
+          <button type="submit" class="btn btn-primary w-100 mt-4 btn-lg" id="submitBtn" disabled>
+            <span class="spinner-border spinner-border-sm me-2 d-none" id="spinner"></span>
+            <i class="fa-solid fa-magnifying-glass me-2" id="submitIcon"></i>
+            Analyse Image
+          </button>
+        </form>
+      </div>
+
+      <!-- Tips -->
+      <div class="tips-card mt-4">
+        <h6 class="mb-3"><i class="fa-solid fa-lightbulb text-warning me-2"></i>Tips for best results</h6>
+        <ul class="list-unstyled small text-muted mb-0">
+          <li class="mb-1"><i class="fa fa-check text-success me-2"></i>Use high-resolution microscopy images</li>
+          <li class="mb-1"><i class="fa fa-check text-success me-2"></i>Ensure proper staining (Giemsa/Wright)</li>
+          <li class="mb-1"><i class="fa fa-check text-success me-2"></i>Single-field images work best</li>
+          <li><i class="fa fa-check text-success me-2"></i>Avoid blurry or overexposed images</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const dropZone   = document.getElementById('dropZone');
+const fileInput  = document.getElementById('imageInput');
+const submitBtn  = document.getElementById('submitBtn');
+const dropContent   = document.getElementById('dropContent');
+const previewContent = document.getElementById('previewContent');
+const previewImg = document.getElementById('previewImg');
+const previewName = document.getElementById('previewName');
+
+function showPreview(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    previewImg.src = e.target.result;
+    previewName.textContent = file.name;
+    dropContent.classList.add('d-none');
+    previewContent.classList.remove('d-none');
+    submitBtn.disabled = false;
+  };
+  reader.readAsDataURL(file);
+}
+
+function resetUpload() {
+  fileInput.value = '';
+  dropContent.classList.remove('d-none');
+  previewContent.classList.add('d-none');
+  submitBtn.disabled = true;
+}
+
+fileInput.addEventListener('change', () => showPreview(fileInput.files[0]));
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    fileInput.files = dt.files;
+    showPreview(file);
+  }
+});
+
+document.getElementById('uploadForm').addEventListener('submit', () => {
+  document.getElementById('spinner').classList.remove('d-none');
+  document.getElementById('submitIcon').classList.add('d-none');
+  submitBtn.disabled = true;
+  submitBtn.textContent = ' Analysing...';
+});
+</script>
+{% endblock %}
